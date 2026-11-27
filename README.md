@@ -59,7 +59,11 @@ Or copy folders from `skills/` into `~/.agents/skills/` (for you) or `.agents/sk
 
 ## Connect the ATSPrep MCP server (optional, recommended)
 
-The skills work best when your agent also has the ATSPrep tools connected. Setup for every client is at [atsprep.com/mcp](https://atsprep.com/mcp). For example:
+The skills work best when your agent also has the ATSPrep tools connected. Setup for every client is at [atsprep.com/mcp](https://atsprep.com/mcp), and the server is listed on Glama:
+
+[![ATSPrep MCP connector](https://glama.ai/mcp/connectors/io.github.Devabubakar/atsprep/badges/score.svg)](https://glama.ai/mcp/connectors/io.github.Devabubakar/atsprep)
+
+For example:
 
 ```sh
 claude mcp add --transport http atsprep https://atsprep.com/mcp   # Claude Code

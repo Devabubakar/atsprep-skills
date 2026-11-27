@@ -10,7 +10,9 @@ Five free, open-source [Agent Skills](https://agentskills.io) that teach Claude,
 | [`cover-letter`](skills/cover-letter/SKILL.md) | Drafts a cover letter (or resignation letter) from your real experience and fills the gaps with you. |
 | [`linkedin-profile-polish`](skills/linkedin-profile-polish/SKILL.md) | Checks your LinkedIn headline and About section and writes headline options. |
 
-Each skill calls the free ATSPrep MCP server at `https://atsprep.com/mcp` (18 tools: ATS check, job match, keyword scan, bullet and LinkedIn checks, tailoring, letters and interview practice). There's no account and no API key. If your agent has the ATSPrep MCP server connected, the skill uses its tools directly; if not, it runs the bundled `scripts/atsprep.mjs` (Node 18+, no dependencies), or plain HTTPS.
+Each skill calls the free ATSPrep MCP server at `https://atsprep.com/mcp` (19 tools: ATS check, job match, keyword scan, bullet and LinkedIn checks, tailoring, letters and interview practice). There's no account and no API key. If your agent has the ATSPrep MCP server connected, the skill uses its tools directly; if not, it runs the bundled `scripts/atsprep.mjs` (Node 18+, no dependencies), or plain HTTPS.
+
+Setup docs for every client: [devabubakar.github.io/atsprep-skills](https://devabubakar.github.io/atsprep-skills/).
 
 ## Install
 

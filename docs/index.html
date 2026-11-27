@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ATSPrep Agent Skills and MCP server: setup docs</title>
+<meta name="description" content="Set up ATSPrep's free resume tools in Claude, ChatGPT, Codex, Copilot, Cursor, VS Code and Gemini CLI. Five Agent Skills and a 19-tool MCP server. No account, no API key.">
+<link rel="canonical" href="https://devabubakar.github.io/atsprep-skills/">
+<meta property="og:title" content="ATSPrep Agent Skills and MCP server: setup docs">
+<meta property="og:description" content="Five Agent Skills and a 19-tool MCP server for resumes and job search. No account, no API key.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://devabubakar.github.io/atsprep-skills/">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "ATSPrep Agent Skills and MCP server: setup docs",
+  "about": "Setting up ATSPrep's resume and job-search tools in AI agents over the Model Context Protocol",
+  "url": "https://devabubakar.github.io/atsprep-skills/",
+  "publisher": { "@type": "Organization", "name": "ATSPrep", "url": "https://atsprep.com" },
+  "isPartOf": { "@type": "SoftwareSourceCode", "codeRepository": "https://github.com/Devabubakar/atsprep-skills", "license": "https://opensource.org/licenses/MIT" }
+}
+</script>
+<style>
+:root {
+  --paper: #f9f9f9;
+  --card: #ffffff;
+  --line: rgb(0 0 0 / 9%);
+  --ink: #0d0d0d;
+  --ink-2: #3a3a3a;
+  --body: #5f5f5f;
+  --dim: #8a8a8a;
+  --blue: #3f60e8;
+  --blue-deep: #3352d6;
+  --blue-wash: #eef1fd;
+  --band: #161616;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--body);
+  font: 400 16px/1.6 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 820px; margin: 0 auto; padding: 0 16px; }
+
+.top { display: flex; align-items: center; justify-content: space-between; padding: 18px 0; }
+.brand { font-weight: 700; color: var(--ink); font-size: 17px; letter-spacing: -0.01em; }
+.brand:hover { text-decoration: none; }
+.top nav { display: flex; gap: 18px; font-size: 14px; }
+.top nav a { color: var(--ink-2); }
+
+.hero { padding: 40px 0 28px; }
+h1 { font-size: 34px; line-height: 1.12; letter-spacing: -0.03em; margin: 0 0 14px; color: var(--ink); font-weight: 700; }
+h1 span { color: var(--dim); }
+.lede { font-size: 17px; max-width: 620px; margin: 0 0 22px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 24px; padding: 0; list-style: none; }
+.pills li { font-size: 13px; color: var(--ink-2); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px; border-radius: 999px; font-weight: 600; font-size: 15px; }
+.btn:hover { text-decoration: none; }
+.btn.primary { background: var(--blue); color: #fff; }
+.btn.primary:hover { background: var(--blue-deep); }
+.btn.ghost { background: var(--card); color: var(--ink); border: 1px solid var(--line); }
+
+section { padding: 30px 0; }
+h2 { font-size: 24px; line-height: 1.2; letter-spacing: -0.02em; color: var(--ink); margin: 0 0 8px; font-weight: 700; }
+h2 span { color: var(--dim); }
+h3 { font-size: 16px; color: var(--ink); margin: 22px 0 6px; font-weight: 600; }
+p { margin: 0 0 14px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; margin: 16px 0; }
+
+pre { background: var(--band); color: #f2f2f2; border-radius: 12px; padding: 14px 16px; overflow-x: auto; margin: 10px 0 14px; font: 13.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+code { font: 0.9em ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: rgb(0 0 0 / 5%); padding: 1px 5px; border-radius: 5px; color: var(--ink-2); }
+pre code { background: none; padding: 0; color: inherit; font-size: inherit; }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; background: var(--card); margin: 16px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { color: var(--ink); font-weight: 600; background: #fcfcfc; white-space: nowrap; }
+td:first-child { color: var(--ink); white-space: nowrap; }
+
+details { background: var(--card); border: 1px solid var(--line); border-radius: 14px; margin: 8px 0; }
+summary { cursor: pointer; padding: 13px 16px; font-weight: 600; color: var(--ink); min-height: 44px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; color: var(--dim); font-weight: 400; font-size: 20px; line-height: 1; }
+details[open] summary::after { content: "–"; }
+details .in { padding: 0 16px 14px; }
+details ol { margin: 0 0 10px; padding-left: 20px; }
+details li { margin: 3px 0; }
+
+ul.plain { padding-left: 20px; margin: 0 0 14px; }
+ul.plain li { margin: 5px 0; }
+
+.band { background: var(--band); color: #cfcfcf; border-radius: 20px; padding: 26px 22px; margin: 26px 0 10px; }
+.band h2 { color: #fff; }
+.band a.btn { margin-top: 6px; }
+
+footer { padding: 26px 0 46px; font-size: 14px; color: var(--dim); }
+footer a { color: var(--ink-2); }
+
+@media (min-width: 700px) {
+  .wrap { padding: 0 24px; }
+  .hero { padding: 64px 0 36px; }
+  h1 { font-size: 46px; }
+  h2 { font-size: 28px; }
+  section { padding: 38px 0; }
+  .band { padding: 36px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <a class="brand" href="https://atsprep.com">ATSPrep</a>
+  <nav>
+    <a href="#install">Install</a>
+    <a href="#tools">Tools</a>
+    <a href="https://github.com/Devabubakar/atsprep-skills">GitHub</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>Resume tools for your AI agent. <span>Free, no account, no API key.</span></h1>
+  <p class="lede"><a href="https://atsprep.com">ATSPrep</a> is a free ATS resume checker and builder. This page is the setup guide for its two open pieces: five Agent Skills and the MCP server they call, so Claude, ChatGPT, Codex, Copilot, Cursor and Gemini CLI can check, tailor and fix a resume inside a chat.</p>
+  <ul class="pills">
+    <li>19 tools</li>
+    <li>5 skills</li>
+    <li>MIT licence</li>
+    <li>Resume text is never stored</li>
+  </ul>
+  <div class="actions">
+    <a class="btn primary" href="#install">Install in one command</a>
+    <a class="btn ghost" href="https://atsprep.com/mcp">Full MCP reference</a>
+  </div>
+</div>
+
+<section id="quick">
+  <h2>Quick start. <span>Two ways in.</span></h2>
+  <p>Add the skills to any agent that supports <a href="https://agentskills.io">Agent Skills</a>. The CLI asks which skills and which agents to install for.</p>
+  <pre><code>npx skills add Devabubakar/atsprep-skills</code></pre>
+  <p>Or connect the MCP server on its own. The URL is the same in every client.</p>
+  <pre><code>https://atsprep.com/mcp</code></pre>
+  <p>The skills work without the server connected: each one ships a small script (Node 18+, no dependencies) that calls the same tools over HTTPS. They work best with both.</p>
+</section>
+
+<section id="skills">
+  <h2>The five skills. <span>What each one does.</span></h2>
+  <p>A skill tells the agent which tool to call, in what order, and to ask before it adds anything to your resume.</p>
+  <div class="tablewrap">
+    <table>
+      <tr><th>Skill</th><th>What it does</th></tr>
+      <tr><td><a href="https://github.com/Devabubakar/atsprep-skills/blob/main/skills/resume-ats-check/SKILL.md"><code>resume-ats-check</code></a></td><td>Scores a resume and walks through the fixes, worst first.</td></tr>
+      <tr><td><a href="https://github.com/Devabubakar/atsprep-skills/blob/main/skills/tailor-resume-to-job/SKILL.md"><code>tailor-resume-to-job</code></a></td><td>Matches a resume to a job post (link or text), shows the missing keywords and rewrites your own lines without inventing experience.</td></tr>
+      <tr><td><a href="https://github.com/Devabubakar/atsprep-skills/blob/main/skills/interview-prep/SKILL.md"><code>interview-prep</code></a></td><td>A mock interview, one question at a time, with STAR feedback and a stronger answer.</td></tr>
+      <tr><td><a href="https://github.com/Devabubakar/atsprep-skills/blob/main/skills/cover-letter/SKILL.md"><code>cover-letter</code></a></td><td>Drafts a cover letter or resignation letter from your real experience and fills the gaps with you.</td></tr>
+      <tr><td><a href="https://github.com/Devabubakar/atsprep-skills/blob/main/skills/linkedin-profile-polish/SKILL.md"><code>linkedin-profile-polish</code></a></td><td>Checks your LinkedIn headline and About section and writes headline options.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="install">
+  <h2>Install. <span>Pick your client.</span></h2>
+
+  <h3>Skills</h3>
+  <details open>
+    <summary>Any agent (Claude Code, Codex, Copilot, Cursor, Gemini CLI)</summary>
+    <div class="in">
+      <pre><code>npx skills add Devabubakar/atsprep-skills</code></pre>
+    </div>
+  </details>
+  <details>
+    <summary>Claude Code plugin</summary>
+    <div class="in">
+      <pre><code>/plugin marketplace add Devabubakar/atsprep-skills
+/plugin install atsprep@atsprep-skills</code></pre>
+      <p>Or copy folders from <code>skills/</code> into <code>~/.claude/skills/</code>.</p>
+    </div>
+  </details>
+  <details>
+    <summary>GitHub Copilot and OpenAI Codex</summary>
+    <div class="in">
+      <pre><code>gh skill install Devabubakar/atsprep-skills --all --agent github-copilot --scope user
+gh skill install Devabubakar/atsprep-skills --all --agent codex --scope user</code></pre>
+      <p>Needs a recent GitHub CLI. Codex sandboxes network access by default, so allow it for <code>atsprep.com</code> or connect the MCP server.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Claude.ai and the Claude desktop app</summary>
+    <div class="in">
+      <ol>
+        <li>Download a skill's zip from the <a href="https://github.com/Devabubakar/atsprep-skills/releases/latest">latest release</a>.</li>
+        <li>In Claude, open Customize, then Skills, choose Upload a skill and pick the zip.</li>
+        <li>If code execution is off, connect the MCP server below and the skill uses it.</li>
+      </ol>
+    </div>
+  </details>
+
+  <h3>MCP server</h3>
+  <details>
+    <summary>Claude</summary>
+    <div class="in">
+      <ol>
+        <li>Open Settings, then Connectors.</li>
+        <li>Choose Add custom connector.</li>
+        <li>Name it ATSPrep, paste <code>https://atsprep.com/mcp</code> and choose Add.</li>
+        <li>In a chat, turn ATSPrep on from the tools menu.</li>
+      </ol>
+    </div>
+  </details>
+  <details>
+    <summary>ChatGPT</summary>
+    <div class="in">
+      <ol>
+        <li>Open chatgpt.com/plugins on the web.</li>
+        <li>Choose +, then Add custom MCP server.</li>
+        <li>Name it ATSPrep and paste <code>https://atsprep.com/mcp</code> as the Server URL.</li>
+        <li>Set Authentication to No authentication and create it as a plugin.</li>
+        <li>Install it, then type @ATSPrep in a chat.</li>
+      </ol>
+    </div>
+  </details>
+  <details>
+    <summary>Claude Code</summary>
+    <div class="in">
+      <pre><code>claude mcp add --transport http atsprep https://atsprep.com/mcp</code></pre>
+      <p>Add <code>--scope user</code> to use it in every project.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Codex</summary>
+    <div class="in">
+      <pre><code>codex mcp add atsprep --url https://atsprep.com/mcp</code></pre>
+    </div>
+  </details>
+  <details>
+    <summary>Cursor</summary>
+    <div class="in">
+      <p>Add this to <code>~/.cursor/mcp.json</code>, or <code>.cursor/mcp.json</code> in a project.</p>
+      <pre><code>{
+  "mcpServers": {
+    "atsprep": { "url": "https://atsprep.com/mcp" }
+  }
+}</code></pre>
+    </div>
+  </details>
+  <details>
+    <summary>VS Code</summary>
+    <div class="in">
+      <pre><code>code --add-mcp '{"name":"atsprep","type":"http","url":"https://atsprep.com/mcp"}'</code></pre>
+      <p>Then open Copilot Chat in Agent mode and pick ATSPrep from the tools list.</p>
+    </div>
+  </details>
+  <details>
+    <summary>Gemini CLI</summary>
+    <div class="in">
+      <pre><code>gemini mcp add --transport http atsprep https://atsprep.com/mcp</code></pre>
+    </div>
+  </details>
+  <p style="margin-top:14px">Windsurf, Lovable and Grok are covered in the <a href="https://atsprep.com/mcp">full setup guide on atsprep.com</a>.</p>
+</section>
+
+<section id="server">
+  <h2>The server. <span>The facts.</span></h2>
+  <div class="tablewrap">
+    <table>
+      <tr><td>Server URL</td><td><code>https://atsprep.com/mcp</code></td></tr>
+      <tr><td>Transport</td><td>Streamable HTTP, stateless. Not legacy SSE.</td></tr>
+      <tr><td>Authentication</td><td>None</td></tr>
+      <tr><td>Tools</td><td>19, all read-only</td></tr>
+      <tr><td>Prompts</td><td><code>tailor_resume_to_job</code>, <code>prep_for_interview</code>, <code>check_my_resume</code>, <code>polish_linkedin</code>, <code>write_cover_letter</code></td></tr>
+      <tr><td>Resources</td><td><code>atsprep://templates</code>, <code>atsprep://rubric</code>, <code>atsprep://privacy</code></td></tr>
+      <tr><td>Storage</td><td>None. Resume text is not logged or kept.</td></tr>
+    </table>
+  </div>
+</section>
+
+<section id="tools">
+  <h2>The 19 tools. <span>By job.</span></h2>
+
+  <h3>Resume checks</h3>
+  <ul class="plain">
+    <li><code>check_resume</code> scores pasted resume text the same way as the <a href="https://atsprep.com">ATS checker on atsprep.com</a> and lists each issue with its fix.</li>
+    <li><code>check_bullets</code> gives feedback on each bullet: weak openings, missing numbers, filler, length.</li>
+    <li><code>open_in_studio</code> returns a link that opens the resume in ATSPrep to edit and download. The text rides in the link's # fragment, which browsers never send to a server.</li>
+    <li><code>list_templates</code> lists the resume designs and role templates.</li>
+    <li><code>suggest_roles</code> names up to three roles the resume fits, with the gaps.</li>
+  </ul>
+
+  <h3>Job posts</h3>
+  <ul class="plain">
+    <li><code>fetch_job_post</code> reads a public posting from its link (Greenhouse, Lever, Ashby, Workday, a company's careers page).</li>
+    <li><code>keyword_scan</code> lists the skills a posting asks for, ranked by how hard it leans on each.</li>
+    <li><code>match_job</code> compares the resume with a job description: matched and missing keywords.</li>
+    <li><code>tailor_resume</code> rewrites your own lines with the post's wording only where it is already true.</li>
+  </ul>
+
+  <h3>Writing help</h3>
+  <ul class="plain">
+    <li><code>improve_bullet</code> checks one bullet and suggests stronger versions that keep your facts.</li>
+    <li><code>write_summary</code> drafts a summary from your resume's title, skills and results, nothing else.</li>
+    <li><code>action_verbs</code> swaps weak openers like "responsible for".</li>
+  </ul>
+
+  <h3>LinkedIn and letters</h3>
+  <ul class="plain">
+    <li><code>generate_linkedin_headline</code>, <code>check_linkedin_headline</code> and <code>check_linkedin_about</code> write and check your profile.</li>
+    <li><code>draft_cover_letter</code> and <code>draft_resignation_letter</code> draft from your resume and leave [gaps] for facts only you can add.</li>
+  </ul>
+
+  <h3>Interview practice</h3>
+  <ul class="plain">
+    <li><code>interview_questions</code> builds questions from the post and your resume, with what each one tests.</li>
+    <li><code>review_interview_answer</code> gives feedback on your answer and the follow-up an interviewer would likely ask.</li>
+  </ul>
+
+  <p>Seeing only five tools? Refresh the client's tool list or reconnect, then start a new chat. The server returns all 19 in one <code>tools/list</code> response.</p>
+</section>
+
+<section id="prompts">
+  <h2>Things to ask. <span>Once it's connected.</span></h2>
+  <ul class="plain">
+    <li>Here's a job link. Tailor my resume to it, but ask me before adding anything I haven't done.</li>
+    <li>Score my resume for ATS problems and fix the worst three.</li>
+    <li>Prep me for this interview. Ask me one question at a time and tell me how my answer lands.</li>
+    <li>I'm applying to these three roles. Which one does my resume fit best?</li>
+  </ul>
+</section>
+
+<section id="privacy">
+  <h2>What leaves your machine. <span>And what doesn't.</span></h2>
+  <p>Resume and bullet scores come from an open model on Cloudflare Workers AI that labels each line against a published rubric, then fixed maths and rules. The same text gets the same score. Four tools (<code>tailor_resume</code>, <code>improve_bullet</code>, <code>write_summary</code>, <code>review_interview_answer</code>) also send the text they rewrite to an open model on Workers AI to draft wording. Any line that comes back with a number, name or tool your text doesn't contain is dropped.</p>
+  <p>ATSPrep logs the tool name, whether it worked and how long it took. Never your text. More in the <a href="https://atsprep.com/privacy#mcp">privacy policy</a>.</p>
+</section>
+
+<div class="band">
+  <h2>Rather click than chat?</h2>
+  <p>The same checks run in the browser. Upload a resume, see what an applicant tracking system reads from the file, and fix the weak lines.</p>
+  <a class="btn primary" href="https://atsprep.com">Check a resume on atsprep.com</a>
+</div>
+
+<footer>
+  <p>Source on <a href="https://github.com/Devabubakar/atsprep-skills">GitHub</a>, MIT licence. Built by <a href="https://atsprep.com">ATSPrep</a>. Questions: <a href="mailto:support@atsprep.com">support@atsprep.com</a>.</p>
+</footer>
+
+</div>
+</body>
+</html>

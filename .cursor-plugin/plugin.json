@@ -1,5 +1,6 @@
 {
   "name": "atsprep",
+  "displayName": "ATSPrep",
   "version": "1.2.0",
   "description": "Check a resume for ATS, tailor it to a job, prep for interviews, draft cover letters and polish a LinkedIn profile with ATSPrep's free tools.",
   "author": {
@@ -7,7 +8,7 @@
     "email": "support@atsprep.com",
     "url": "https://atsprep.com"
   },
-  "homepage": "https://atsprep.com/mcp",
+  "homepage": "https://atsprep.com",
   "repository": "https://github.com/Devabubakar/atsprep-skills",
   "license": "MIT",
   "keywords": [

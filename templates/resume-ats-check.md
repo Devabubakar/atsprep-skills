@@ -6,12 +6,12 @@ compatibility: Needs network access to https://atsprep.com. The bundled script n
 metadata:
   author: ATSPrep
   homepage: https://atsprep.com/mcp
-  version: "1.0.0"
+  version: "1.2.0"
 ---
 
 # Resume ATS check
 
-Score a resume with ATSPrep's rules (the same ones as https://atsprep.com/tools/ats-resume-checker), then walk the user through the fixes, worst first.
+Score a resume the way https://atsprep.com/tools/ats-resume-checker does, then walk the user through the fixes, worst first.
 
 {{HOW}}
 
@@ -22,7 +22,7 @@ Score a resume with ATSPrep's rules (the same ones as https://atsprep.com/tools/
 3. Report the score in one line, then the issues grouped by severity. For each: what's wrong, where (quote the line), and the fix. Don't pad the list with things the check didn't flag.
 4. For weak bullets, call `check_bullets` with those lines, and `action_verbs` with `query` set to the weak opener (e.g. "responsible for") for stronger verbs. Offer `improve_bullet` (AI) for a rewrite, shown next to the original, and let the user choose.
 5. After edits, run `check_resume` again and show the before and after score.
-6. Offer `open_in_studio` so the user can format and download the fixed resume in ATSPrep Studio (free, no sign-in). Give them the link it returns.
+6. Offer `open_in_studio` so the user can format the fixed resume in ATSPrep Studio. Give them the link it returns. Editing needs no account; the PDF downloads with a free account once the resume scores 90 or every line is fixed.
 
 {{HONEST}}
 - A score is a guide, not a promise of interviews. Don't claim a resume "will pass" any particular ATS.

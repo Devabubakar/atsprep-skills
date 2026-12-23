@@ -72,7 +72,7 @@ codex mcp add atsprep --url https://atsprep.com/mcp                # Codex
 
 ## What leaves your machine
 
-Most ATSPrep tools are rule-based, so the same text always gets the same answer. Four (`tailor_resume`, `improve_bullet`, `write_summary`, `review_interview_answer`) also send the text they rewrite to an open language model on Cloudflare Workers AI (Google's Gemma 4, with Meta's Llama 3.3 70B if Gemma is busy), which doesn't train on it. Any line the model returns with a number, name or tool your text doesn't contain is dropped. ATSPrep logs only the tool name, whether it worked and how long it took, never your text. Details: [references/privacy.md](shared/privacy.md) and [atsprep.com/privacy](https://atsprep.com/privacy#mcp).
+Resume and bullet scores come from an open model on Cloudflare Workers AI (DeepSeek V4.1 Flash, with Gemma 4 as a backup) that labels each bullet, without your contact details, against a published rubric; fixed rules score it if the model is down. Four tools (`tailor_resume`, `improve_bullet`, `write_summary`, `review_interview_answer`) also send the text they rewrite to an open model there, which doesn't train on it. Any line the model returns with a number, name or tool your text doesn't contain is dropped. ATSPrep logs only the tool name, whether it worked and how long it took, never your text. Details: [shared/privacy.md](shared/privacy.md) and [atsprep.com/privacy](https://atsprep.com/privacy#mcp).
 
 ## Layout
 
@@ -80,6 +80,7 @@ Most ATSPrep tools are rule-based, so the same text always gets the same answer.
 skills/<name>/SKILL.md          the skill (built from templates/<name>.md)
 skills/<name>/scripts/          atsprep.mjs, a zero-dependency MCP client
 skills/<name>/references/       tools.md (every tool's arguments) and privacy.md
+agent-plugin/                   the MCP server and skills as one Agent Plugins package, no scripts
 shared/, templates/, tools/     sources; run `node tools/sync.mjs` after editing
 .claude-plugin/marketplace.json Claude Code plugin marketplace
 ```

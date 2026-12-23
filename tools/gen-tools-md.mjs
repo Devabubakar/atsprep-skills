@@ -2,7 +2,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 const tools = JSON.parse(readFileSync("tools/tools-list.json", "utf8"));
 const ai = new Set(["tailor_resume", "improve_bullet", "write_summary", "review_interview_answer"]);
-let md = `# ATSPrep MCP tools\n\nEndpoint: \`https://atsprep.com/mcp\` (MCP streamable HTTP, no auth). Call any tool with:\n\n\`\`\`sh\nnode scripts/atsprep.mjs <tool> key=value key=@file.txt\n\`\`\`\n\nOr, if the ATSPrep MCP server is connected to your agent, call the tool directly by name.\nTools marked **AI** also send their text to Cloudflare Workers AI (see privacy.md); all others are rule-based.\n\n`;
+let md = `# ATSPrep MCP tools\n\nEndpoint: \`https://atsprep.com/mcp\` (MCP streamable HTTP, no auth). Call any tool with:\n\n\`\`\`sh\nnode scripts/atsprep.mjs <tool> key=value key=@file.txt\n\`\`\`\n\nOr, if the ATSPrep MCP server is connected to your agent, call the tool directly by name.\nTools marked **AI** draft wording with a model on Cloudflare Workers AI. Resume and bullet scores use one too. See privacy.md for what each tool sends.\n\n`;
 for (const t of tools) {
   md += `## ${t.name}${ai.has(t.name) ? " (AI)" : ""}\n\n${t.description}\n\n`;
   const props = t.inputSchema?.properties ?? {};

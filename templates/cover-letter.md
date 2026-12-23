@@ -6,7 +6,7 @@ compatibility: Needs network access to https://atsprep.com. The bundled script n
 metadata:
   author: ATSPrep
   homepage: https://atsprep.com/mcp
-  version: "1.0.0"
+  version: "1.2.0"
 ---
 
 # Cover letter

@@ -7,21 +7,22 @@ node scripts/atsprep.mjs <tool> key=value key=@file.txt
 ```
 
 Or, if the ATSPrep MCP server is connected to your agent, call the tool directly by name.
-Tools marked **AI** also send their text to Cloudflare Workers AI (see privacy.md); all others are rule-based.
+Tools marked **AI** draft wording with a model on Cloudflare Workers AI. Resume and bullet scores use one too. See privacy.md for what each tool sends.
 
 ## check_resume
 
-Use this when the user shares a resume (pasted text or a file's text) and wants it checked, scored, reviewed for ATS problems, or wants to know what to fix. Score a resume from 0 to 100 with ATSPrep's fixed rules and list each issue with a stable code, where it is and how to fix it. Also reports how the text parsed (roles, experience and project bullets, education, skills and skill groups, input and scored word counts, with definitions). Role-specific advice, such as seniority signals, is given only when the resume names a target title or you pass target_role or job_description; with job_description the score becomes the fit for that job (0.5 requirements met, 0.3 evidence, 0.2 readability, capped for missing hard requirements or impossible claims) and it also returns job_fit and a keyword match summary. Resume up to 30,000 characters. Rules version 2026-10-23.5.
+Use this when the user shares a resume (pasted text or a file's text) and wants it checked, scored, reviewed for ATS problems, or wants to know what to fix. The headline score is resumeQuality (0 to 100); score is its compatibility alias. Adding job_description never replaces it with job fit. jobFit and keywordCoverage are returned separately; never average these metrics. The AI writer scores the resume and each line, with rules fallback when unavailable. Returns weakest_bullets (top 3 weakest lines), issues, locations and import counts. Follow up by calling open_in_studio with resume_text so the user can apply fixes and export a PDF. Pass language when the resume isn't in English. Resume up to 30,000 characters. Rules version 2026-12-10.1.
 
 | Argument | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `resume_text` | string | yes | The whole resume as plain text, one heading, role or bullet per line. max 30000 chars |
 | `target_role` | string | no | Optional. The job title the candidate is applying for. max 120 chars |
 | `job_description` | string | no | The full job posting as plain text, including its requirements (120–20,000 characters). For a link, call fetch_job_post first. max 20000 chars |
+| `language` | string | no | The resume's language as an ISO 639-1 code ("fr", "tr", "es"). Pass it when the resume isn't in English: rules that judge English wording are skipped for it. max 12 chars |
 
 ## match_job
 
-Use this when the user has a resume and a job posting and asks how well they match, what keywords are missing, or whether to apply. For rewrites, use tailor_resume instead. Compare a resume with a job posting: the posting's keywords found in the resume (with how they matched: exact, normalized, alias or stem, and the matched span), the ones missing with the posting sentence they come from, each term's weight and whether the posting lists it as required or preferred, and weighted overall, required and preferred coverage. Posting 120–20,000 characters. Rules version 2026-10-23.5.
+Use this when the user has a resume and a job posting and asks how well they match, what keywords are missing, or whether to apply. For rewrites, use tailor_resume instead. Returns the Studio's resumeQuality as the headline, jobFit separately, and keywordCoverage (also coverage for compatibility). Never average them. Lists top_gaps (the 3 highest-priority missing requirements), weakest_bullets, matched and missing terms, their posting sentences, match types, weights and required/preferred coverage. Follow up by calling open_in_studio with resume_text so the user can apply each line's fix (or tailor_resume for job-specific bullet rewrites). Quality uses the versioned judge with rules fallback; keyword coverage uses fixed rules. Posting 120–20,000 characters. Rules version 2026-12-10.1.
 
 | Argument | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -30,15 +31,16 @@ Use this when the user has a resume and a job posting and asks how well they mat
 
 ## check_bullets
 
-Use this when the user wants a few resume bullet points checked without sending the whole resume. Give each resume bullet a score, a verdict and specific fixes with stable codes: weak openers, missing scale or result, numbers that show neither, hard-to-believe claims, first person, vague claims. The same rules and severities as check_resume. Up to 30 bullets of up to 600 characters each; blank items are skipped and reported by index. Rules version 2026-10-23.5.
+Use this when the user wants a few resume bullet points checked without sending the whole resume. Give each resume bullet a score, a verdict and specific fixes with stable codes: weak openers, missing scale or result, numbers that show neither, hard-to-believe claims, first person, vague claims. Scored as check_resume scores bullets, with the same severities. Up to 30 bullets of up to 600 characters each; blank items are skipped and reported by index. Rules version 2026-12-10.1.
 
 | Argument | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `bullets` | array | yes | One resume bullet per item, at most 30. |
+| `language` | string | no | The bullets' language as an ISO 639-1 code ("fr", "tr"). Pass it when they aren't in English: rules that judge English wording are skipped. max 12 chars |
 
 ## open_in_studio
 
-Use this when the user wants to edit their resume in an editor, apply a template, or download it as a PDF or Word file. Make a link that opens this resume in ATSPrep Studio, the free editor, so the user can fix it, pick a template and download a PDF. The text travels in the link's #fragment, which is never sent to a server.
+Use this when handing off after check_resume or match_job, or whenever the user wants to edit their resume, apply the fixes, pick a template or download it. The PDF downloads there at a score of 90, or once every line is fixed. Returns a pre-loaded ATSPrep Studio link with the resume encoded in the URL #fragment, which is never sent to a server.
 
 | Argument | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -50,17 +52,27 @@ Use this when the user asks for resume templates, designs or example resumes for
 
 No arguments.
 
+## suggest_roles
+
+Use this when the user asks what jobs or roles they could apply for, or what their resume fits. Read the resume against what postings for each of 60 roles (office, health, retail, hospitality, trades, tech, sales, design and more) usually ask for, phrased as postings in Kenya, the Gulf, India, the UK and the US put it, and return up to 3 roles: how many of those asks the resume shows (a count, never a percent), its strongest ones, the first gaps, whether it matches their own job title, and search links for openings near them. These are typical asks, not a real posting: then ask the user for a real opening and run match_job or tailor_resume on it. Never tailor a resume to the typical asks.
+
+| Argument | Type | Required | Notes |
+| --- | --- | --- | --- |
+| `resume_text` | string | yes | The whole resume as plain text, one heading, role or bullet per line. max 30000 chars |
+| `location` | string | no | Optional. The city or country to search openings in; defaults to the resume's own location. max 120 chars |
+
 ## fetch_job_post
 
-Use this when the user gives a job posting link instead of its text; then pass the result to the job tools. Read a public job posting from its link and return the title, company, location and full description as plain text, ready for match_job, tailor_resume, keyword_scan or interview_questions. Reads LinkedIn, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Workday and most company careers pages. Some sites block reading; then ask the user to paste the text.
+Use this when the user gives a job posting link instead of its text; then pass the result to the job tools. Read a public job posting from its link and return the title, company, location and full description as plain text, ready for match_job, tailor_resume, keyword_scan or interview_questions. Reads LinkedIn, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Workday and most company careers pages. Some sites block reading; then read the page with your own browsing, or ask the user to paste the text. With questions: true it also returns the application form's questions where the site publishes them; eeo, legal, consent, ai-use and trap questions are the user's to answer.
 
 | Argument | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `url` | string | yes | The job posting's public link (https). max 2000 chars |
+| `questions` | boolean | no | Also return the posting's application form questions (Greenhouse, Lever, Ashby, Workable), each with a kind: profile, experience, free-text, eeo, legal, consent, ai-use or trap. |
 
 ## keyword_scan
 
-Use this when the user has only a job posting (no resume yet) and wants its key skills and keywords. List the skills, tools and requirements a job posting asks for, ranked by how hard it leans on each (repetition, position, required or preferred headings), with the high-priority ones flagged. Use match_job to see which a resume already shows. Posting 120–20,000 characters. Rules version 2026-10-23.5.
+Use this when the user has only a job posting (no resume yet) and wants its key skills and keywords. List the skills, tools and requirements a job posting asks for, ranked by how hard it leans on each (repetition, position, required or preferred headings), with the high-priority ones flagged. Use match_job to see which a resume already shows. Posting 120–20,000 characters. Rules version 2026-12-10.1.
 
 | Argument | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -68,7 +80,7 @@ Use this when the user has only a job posting (no resume yet) and wants its key 
 
 ## tailor_resume (AI)
 
-Use this when the user wants their resume rewritten or tailored for a specific job posting. Tailor a resume to a job posting: the posting's keywords the resume is missing (from match_job's rules) and suggested rewrites of the user's own summary and bullets that bring in the posting's terms only where the existing line already supports them. Each suggestion lists the posting terms it borrowed and confirm_with_user lists terms to ask about, never to add unasked. End the reply with next_step: the link that opens the resume in ATSPrep to check the edits and download. Part of the answer is drafted by an AI model (Gemma 4, with Llama 3.3 70B as a backup, on Cloudflare Workers AI) behind ATSPrep's guard, which drops any figure, name or tool the user's text doesn't contain. If the AI part is unavailable, the rule-based part still comes back and ai.message says why.
+Use this when the user wants their resume rewritten or tailored for a specific job posting. Returns the original resume's resumeQuality as the headline, with jobFit and keywordCoverage separately; never average them or claim suggested edits are already applied. Lists missing posting terms and suggested rewrites that preserve facts and ownership; a probable qualitative outcome is a suggestion to keep only if true. Never invent exact figures, names or tools. Each edit lists borrowed posting terms; confirm_with_user lists terms to confirm before adding. End with next_step, the link to check edits and download in ATSPrep. Part of the answer is drafted by an AI model (Gemma 4, with Llama 3.3 70B as a backup, on Cloudflare Workers AI) behind ATSPrep's guard, which drops any figure, name or tool the user's text doesn't contain. If the AI part is unavailable, the rule-based part still comes back and ai.message says why.
 
 | Argument | Type | Required | Notes |
 | --- | --- | --- | --- |
@@ -77,13 +89,15 @@ Use this when the user wants their resume rewritten or tailored for a specific j
 
 ## improve_bullet (AI)
 
-Use this when the user wants one resume bullet rewritten or made stronger. Check one resume bullet with the fixed rules (score, verdict, fixes) and suggest up to three stronger rewrites that keep every fact as given. ask_user names the one fact to ask the user for; never invent it. Part of the answer is drafted by an AI model (Gemma 4, with Llama 3.3 70B as a backup, on Cloudflare Workers AI) behind ATSPrep's guard, which drops any figure, name or tool the user's text doesn't contain. If the AI part is unavailable, the rule-based part still comes back and ai.message says why.
+Use this when the user wants one resume bullet rewritten. Check it as check_bullets does (score, verdict, fixes). Leave a strong line alone. Otherwise return one finished suggestion. A suggestion may include a probable result of the work: keep it only if true. Never invent figures, names or tools. The AI drafts run on Cloudflare Workers AI. If unavailable, the check still comes back and ai.message says why.
 
 | Argument | Type | Required | Notes |
 | --- | --- | --- | --- |
 | `bullet` | string | yes | One resume bullet. max 600 chars |
 | `role` | string | no | Optional. The job title this bullet sits under. max 200 chars |
 | `company` | string | no | Optional. The employer this bullet sits under. max 200 chars |
+| `current` | boolean | no | True if this is a current role. |
+| `resume_text` | string | no | The whole resume as plain text, one heading, role or bullet per line. max 30000 chars |
 
 ## write_summary (AI)
 

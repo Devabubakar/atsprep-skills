@@ -1,0 +1,23 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "atsprep",
+  "version": "1.2.0",
+  "description": "Check a resume for ATS problems, match and tailor it to a job post, draft cover letters, practise interviews and polish a LinkedIn profile.",
+  "author": {
+    "name": "ATSPrep",
+    "email": "support@atsprep.com",
+    "url": "https://atsprep.com"
+  },
+  "homepage": "https://atsprep.com/mcp",
+  "repository": "https://github.com/Devabubakar/atsprep-skills",
+  "license": "MIT",
+  "keywords": [
+    "resume",
+    "ats",
+    "job-search",
+    "cover-letter",
+    "interview-prep",
+    "linkedin",
+    "mcp"
+  ]
+}

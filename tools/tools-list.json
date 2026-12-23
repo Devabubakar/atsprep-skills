@@ -2,7 +2,7 @@
   {
     "name": "check_resume",
     "title": "Check a resume",
-    "description": "Use this when the user shares a resume (pasted text or a file's text) and wants it checked, scored, reviewed for ATS problems, or wants to know what to fix. Score a resume from 0 to 100 with ATSPrep's fixed rules and list each issue with a stable code, where it is and how to fix it. Also reports how the text parsed (roles, experience and project bullets, education, skills and skill groups, input and scored word counts, with definitions). Role-specific advice, such as seniority signals, is given only when the resume names a target title or you pass target_role or job_description; with job_description the score becomes the fit for that job (0.5 requirements met, 0.3 evidence, 0.2 readability, capped for missing hard requirements or impossible claims) and it also returns job_fit and a keyword match summary. Resume up to 30,000 characters. Rules version 2026-10-23.5.",
+    "description": "Use this when the user shares a resume (pasted text or a file's text) and wants it checked, scored, reviewed for ATS problems, or wants to know what to fix. The headline score is resumeQuality (0 to 100); score is its compatibility alias. Adding job_description never replaces it with job fit. jobFit and keywordCoverage are returned separately; never average these metrics. The AI writer scores the resume and each line, with rules fallback when unavailable. Returns weakest_bullets (top 3 weakest lines), issues, locations and import counts. Follow up by calling open_in_studio with resume_text so the user can apply fixes and export a PDF. Pass language when the resume isn't in English. Resume up to 30,000 characters. Rules version 2026-12-10.1.",
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
@@ -21,7 +21,12 @@
           "type": "string",
           "minLength": 120,
           "maxLength": 20000,
-          "description": "The full job posting as plain text, including its requirements (120\u201320,000 characters). For a link, call fetch_job_post first."
+          "description": "The full job posting as plain text, including its requirements (120–20,000 characters). For a link, call fetch_job_post first."
+        },
+        "language": {
+          "description": "The resume's language as an ISO 639-1 code (\"fr\", \"tr\", \"es\"). Pass it when the resume isn't in English: rules that judge English wording are skipped for it.",
+          "type": "string",
+          "maxLength": 12
         }
       },
       "required": [
@@ -40,17 +45,17 @@
     },
     "_meta": {
       "ui": {
-        "resourceUri": "ui://atsprep/resume-check-v1.html"
+        "resourceUri": "ui://atsprep/resume-check-v2.html"
       },
-      "openai/outputTemplate": "ui://atsprep/resume-check-v1.html",
-      "openai/toolInvocation/invoking": "Checking your resume\u2026",
+      "openai/outputTemplate": "ui://atsprep/resume-check-v2.html",
+      "openai/toolInvocation/invoking": "Checking your resume…",
       "openai/toolInvocation/invoked": "Resume checked"
     }
   },
   {
     "name": "match_job",
     "title": "Match a resume to a job",
-    "description": "Use this when the user has a resume and a job posting and asks how well they match, what keywords are missing, or whether to apply. For rewrites, use tailor_resume instead. Compare a resume with a job posting: the posting's keywords found in the resume (with how they matched: exact, normalized, alias or stem, and the matched span), the ones missing with the posting sentence they come from, each term's weight and whether the posting lists it as required or preferred, and weighted overall, required and preferred coverage. Posting 120\u201320,000 characters. Rules version 2026-10-23.5.",
+    "description": "Use this when the user has a resume and a job posting and asks how well they match, what keywords are missing, or whether to apply. For rewrites, use tailor_resume instead. Returns the Studio's resumeQuality as the headline, jobFit separately, and keywordCoverage (also coverage for compatibility). Never average them. Lists top_gaps (the 3 highest-priority missing requirements), weakest_bullets, matched and missing terms, their posting sentences, match types, weights and required/preferred coverage. Follow up by calling open_in_studio with resume_text so the user can apply each line's fix (or tailor_resume for job-specific bullet rewrites). Quality uses the versioned judge with rules fallback; keyword coverage uses fixed rules. Posting 120–20,000 characters. Rules version 2026-12-10.1.",
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
@@ -64,7 +69,7 @@
           "type": "string",
           "minLength": 120,
           "maxLength": 20000,
-          "description": "The full job posting as plain text, including its requirements (120\u201320,000 characters). For a link, call fetch_job_post first."
+          "description": "The full job posting as plain text, including its requirements (120–20,000 characters). For a link, call fetch_job_post first."
         }
       },
       "required": [
@@ -84,17 +89,17 @@
     },
     "_meta": {
       "ui": {
-        "resourceUri": "ui://atsprep/job-match-v1.html"
+        "resourceUri": "ui://atsprep/job-match-v2.html"
       },
-      "openai/outputTemplate": "ui://atsprep/job-match-v1.html",
-      "openai/toolInvocation/invoking": "Matching your resume to the job\u2026",
+      "openai/outputTemplate": "ui://atsprep/job-match-v2.html",
+      "openai/toolInvocation/invoking": "Matching your resume to the job…",
       "openai/toolInvocation/invoked": "Job match ready"
     }
   },
   {
     "name": "check_bullets",
     "title": "Check resume bullets",
-    "description": "Use this when the user wants a few resume bullet points checked without sending the whole resume. Give each resume bullet a score, a verdict and specific fixes with stable codes: weak openers, missing scale or result, numbers that show neither, hard-to-believe claims, first person, vague claims. The same rules and severities as check_resume. Up to 30 bullets of up to 600 characters each; blank items are skipped and reported by index. Rules version 2026-10-23.5.",
+    "description": "Use this when the user wants a few resume bullet points checked without sending the whole resume. Give each resume bullet a score, a verdict and specific fixes with stable codes: weak openers, missing scale or result, numbers that show neither, hard-to-believe claims, first person, vague claims. Scored as check_resume scores bullets, with the same severities. Up to 30 bullets of up to 600 characters each; blank items are skipped and reported by index. Rules version 2026-12-10.1.",
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
@@ -108,6 +113,11 @@
             "maxLength": 600
           },
           "description": "One resume bullet per item, at most 30."
+        },
+        "language": {
+          "description": "The bullets' language as an ISO 639-1 code (\"fr\", \"tr\"). Pass it when they aren't in English: rules that judge English wording are skipped.",
+          "type": "string",
+          "maxLength": 12
         }
       },
       "required": [
@@ -128,7 +138,7 @@
   {
     "name": "open_in_studio",
     "title": "Open in ATSPrep Studio",
-    "description": "Use this when the user wants to edit their resume in an editor, apply a template, or download it as a PDF or Word file. Make a link that opens this resume in ATSPrep Studio, the free editor, so the user can fix it, pick a template and download a PDF. The text travels in the link's #fragment, which is never sent to a server.",
+    "description": "Use this when handing off after check_resume or match_job, or whenever the user wants to edit their resume, apply the fixes, pick a template or download it. The PDF downloads there at a score of 90, or once every line is fixed. Returns a pre-loaded ATSPrep Studio link with the resume encoded in the URL #fragment, which is never sent to a server.",
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
@@ -174,9 +184,43 @@
     }
   },
   {
+    "name": "suggest_roles",
+    "title": "Suggest roles this resume fits",
+    "description": "Use this when the user asks what jobs or roles they could apply for, or what their resume fits. Read the resume against what postings for each of 60 roles (office, health, retail, hospitality, trades, tech, sales, design and more) usually ask for, phrased as postings in Kenya, the Gulf, India, the UK and the US put it, and return up to 3 roles: how many of those asks the resume shows (a count, never a percent), its strongest ones, the first gaps, whether it matches their own job title, and search links for openings near them. These are typical asks, not a real posting: then ask the user for a real opening and run match_job or tailor_resume on it. Never tailor a resume to the typical asks.",
+    "inputSchema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "resume_text": {
+          "type": "string",
+          "maxLength": 30000,
+          "description": "The whole resume as plain text, one heading, role or bullet per line."
+        },
+        "location": {
+          "description": "Optional. The city or country to search openings in; defaults to the resume's own location.",
+          "type": "string",
+          "maxLength": 120
+        }
+      },
+      "required": [
+        "resume_text"
+      ]
+    },
+    "annotations": {
+      "title": "Suggest roles this resume fits",
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "execution": {
+      "taskSupport": "forbidden"
+    }
+  },
+  {
     "name": "fetch_job_post",
     "title": "Fetch a job post",
-    "description": "Use this when the user gives a job posting link instead of its text; then pass the result to the job tools. Read a public job posting from its link and return the title, company, location and full description as plain text, ready for match_job, tailor_resume, keyword_scan or interview_questions. Reads LinkedIn, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Workday and most company careers pages. Some sites block reading; then ask the user to paste the text.",
+    "description": "Use this when the user gives a job posting link instead of its text; then pass the result to the job tools. Read a public job posting from its link and return the title, company, location and full description as plain text, ready for match_job, tailor_resume, keyword_scan or interview_questions. Reads LinkedIn, Greenhouse, Lever, Ashby, SmartRecruiters, Workable, Workday and most company careers pages. Some sites block reading; then read the page with your own browsing, or ask the user to paste the text. With questions: true it also returns the application form's questions where the site publishes them; eeo, legal, consent, ai-use and trap questions are the user's to answer.",
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
@@ -186,6 +230,10 @@
           "maxLength": 2000,
           "format": "uri",
           "description": "The job posting's public link (https)."
+        },
+        "questions": {
+          "description": "Also return the posting's application form questions (Greenhouse, Lever, Ashby, Workable), each with a kind: profile, experience, free-text, eeo, legal, consent, ai-use or trap.",
+          "type": "boolean"
         }
       },
       "required": [
@@ -206,7 +254,7 @@
   {
     "name": "keyword_scan",
     "title": "Rank a job post's keywords",
-    "description": "Use this when the user has only a job posting (no resume yet) and wants its key skills and keywords. List the skills, tools and requirements a job posting asks for, ranked by how hard it leans on each (repetition, position, required or preferred headings), with the high-priority ones flagged. Use match_job to see which a resume already shows. Posting 120\u201320,000 characters. Rules version 2026-10-23.5.",
+    "description": "Use this when the user has only a job posting (no resume yet) and wants its key skills and keywords. List the skills, tools and requirements a job posting asks for, ranked by how hard it leans on each (repetition, position, required or preferred headings), with the high-priority ones flagged. Use match_job to see which a resume already shows. Posting 120–20,000 characters. Rules version 2026-12-10.1.",
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
@@ -215,7 +263,7 @@
           "type": "string",
           "minLength": 120,
           "maxLength": 20000,
-          "description": "The full job posting as plain text, including its requirements (120\u201320,000 characters). For a link, call fetch_job_post first."
+          "description": "The full job posting as plain text, including its requirements (120–20,000 characters). For a link, call fetch_job_post first."
         }
       },
       "required": [
@@ -236,7 +284,7 @@
   {
     "name": "tailor_resume",
     "title": "Tailor a resume to a job",
-    "description": "Use this when the user wants their resume rewritten or tailored for a specific job posting. Tailor a resume to a job posting: the posting's keywords the resume is missing (from match_job's rules) and suggested rewrites of the user's own summary and bullets that bring in the posting's terms only where the existing line already supports them. Each suggestion lists the posting terms it borrowed and confirm_with_user lists terms to ask about, never to add unasked. End the reply with next_step: the link that opens the resume in ATSPrep to check the edits and download. Part of the answer is drafted by an AI model (Gemma 4, with Llama 3.3 70B as a backup, on Cloudflare Workers AI) behind ATSPrep's guard, which drops any figure, name or tool the user's text doesn't contain. If the AI part is unavailable, the rule-based part still comes back and ai.message says why.",
+    "description": "Use this when the user wants their resume rewritten or tailored for a specific job posting. Returns the original resume's resumeQuality as the headline, with jobFit and keywordCoverage separately; never average them or claim suggested edits are already applied. Lists missing posting terms and suggested rewrites that preserve facts and ownership; a probable qualitative outcome is a suggestion to keep only if true. Never invent exact figures, names or tools. Each edit lists borrowed posting terms; confirm_with_user lists terms to confirm before adding. End with next_step, the link to check edits and download in ATSPrep. Part of the answer is drafted by an AI model (Gemma 4, with Llama 3.3 70B as a backup, on Cloudflare Workers AI) behind ATSPrep's guard, which drops any figure, name or tool the user's text doesn't contain. If the AI part is unavailable, the rule-based part still comes back and ai.message says why.",
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
@@ -250,7 +298,7 @@
           "type": "string",
           "minLength": 120,
           "maxLength": 20000,
-          "description": "The full job posting as plain text, including its requirements (120\u201320,000 characters). For a link, call fetch_job_post first."
+          "description": "The full job posting as plain text, including its requirements (120–20,000 characters). For a link, call fetch_job_post first."
         }
       },
       "required": [
@@ -270,17 +318,17 @@
     },
     "_meta": {
       "ui": {
-        "resourceUri": "ui://atsprep/job-match-v1.html"
+        "resourceUri": "ui://atsprep/job-match-v2.html"
       },
-      "openai/outputTemplate": "ui://atsprep/job-match-v1.html",
-      "openai/toolInvocation/invoking": "Tailoring your resume\u2026",
+      "openai/outputTemplate": "ui://atsprep/job-match-v2.html",
+      "openai/toolInvocation/invoking": "Tailoring your resume…",
       "openai/toolInvocation/invoked": "Tailored edits ready"
     }
   },
   {
     "name": "improve_bullet",
     "title": "Improve a resume bullet",
-    "description": "Use this when the user wants one resume bullet rewritten or made stronger. Check one resume bullet with the fixed rules (score, verdict, fixes) and suggest up to three stronger rewrites that keep every fact as given. ask_user names the one fact to ask the user for; never invent it. Part of the answer is drafted by an AI model (Gemma 4, with Llama 3.3 70B as a backup, on Cloudflare Workers AI) behind ATSPrep's guard, which drops any figure, name or tool the user's text doesn't contain. If the AI part is unavailable, the rule-based part still comes back and ai.message says why.",
+    "description": "Use this when the user wants one resume bullet rewritten. Check it as check_bullets does (score, verdict, fixes). Leave a strong line alone. Otherwise return one finished suggestion. A suggestion may include a probable result of the work: keep it only if true. Never invent figures, names or tools. The AI drafts run on Cloudflare Workers AI. If unavailable, the check still comes back and ai.message says why.",
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
@@ -300,6 +348,15 @@
           "description": "Optional. The employer this bullet sits under.",
           "type": "string",
           "maxLength": 200
+        },
+        "current": {
+          "description": "True if this is a current role.",
+          "type": "boolean"
+        },
+        "resume_text": {
+          "type": "string",
+          "maxLength": 30000,
+          "description": "The whole resume as plain text, one heading, role or bullet per line."
         }
       },
       "required": [
@@ -380,7 +437,7 @@
   {
     "name": "generate_linkedin_headline",
     "title": "Write LinkedIn headlines",
-    "description": "Use this when the user wants new LinkedIn headline ideas. Write LinkedIn headline options from the user's answers, each in a proven pattern (title and focus, title and result, title and who you help\u2026), with its length and roughly what shows in search before the cut. Uses only the answers given.",
+    "description": "Use this when the user wants new LinkedIn headline ideas. Write LinkedIn headline options from the user's answers, each in a proven pattern (title and focus, title and result, title and who you help…), with its length and roughly what shows in search before the cut. Uses only the answers given.",
     "inputSchema": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "type": "object",
@@ -534,7 +591,7 @@
           "type": "string",
           "minLength": 120,
           "maxLength": 20000,
-          "description": "The full job posting as plain text, including its requirements (120\u201320,000 characters). For a link, call fetch_job_post first."
+          "description": "The full job posting as plain text, including its requirements (120–20,000 characters). For a link, call fetch_job_post first."
         },
         "style": {
           "description": "classic (default), direct, or career-change.",
@@ -750,7 +807,7 @@
         "resourceUri": "ui://atsprep/interview-prep-v1.html"
       },
       "openai/outputTemplate": "ui://atsprep/interview-prep-v1.html",
-      "openai/toolInvocation/invoking": "Building interview questions\u2026",
+      "openai/toolInvocation/invoking": "Building interview questions…",
       "openai/toolInvocation/invoked": "Interview prep ready"
     }
   },
@@ -775,7 +832,7 @@
           "description": "The user's answer, as they would say it."
         },
         "kind": {
-          "description": "story (default: a past example, scored on STAR), pitch (tell me about yourself), plan (how would you\u2026), number (salary or a figure) or close (questions for them).",
+          "description": "story (default: a past example, scored on STAR), pitch (tell me about yourself), plan (how would you…), number (salary or a figure) or close (questions for them).",
           "type": "string",
           "enum": [
             "story",

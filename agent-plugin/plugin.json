@@ -19,14 +19,5 @@
     "interview-prep",
     "linkedin",
     "mcp"
-  ],
-  "extensions": {
-    "com.nousresearch.hermes": {
-      "servers": {
-        "atsprep": {
-          "trust": "untrusted"
-        }
-      }
-    }
-  }
+  ]
 }
